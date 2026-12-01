@@ -1,586 +1,224 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>For You ❤</title>
+/* =========================================================
+   SETTINGS — edit everything you want to change here
+   ========================================================= */
+const SETTINGS = {
+  password:  "151735",
+  name:      "My Love",            // her name or nickname
+  startDate: "2026-10-02",         // day 0 = Oct 2, 2026 → Dec 1, 2026 is day 60
+  song:      "ah.mp3",             // song file, same folder as this page
 
-<style>
-  /* =========================================================
-     1. THEME & BASE
-     ========================================================= */
-  :root {
-    --text:       #5a1a3a;
-    --text-soft:  #7a2a52;
-    --pink:       #d6336c;
-    --pink-light: #ff6b9d;
-    --border:     #ffb3cf;
-    --glass:      rgba(255, 255, 255, 0.55);
-    --shadow:     0 20px 50px rgba(160, 40, 90, 0.25);
-    --gradient:   linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
-    --serif:      'Georgia', serif;
-  }
+  note:
+    "Hi sayang kita udah 2 bulan bersama, bentar lagi 3 bulan. " +
+    "Masii lama sii, masi ada sebulan lagii, abis itu 4 bulan. " +
+    "Aku pernah denger, katanya kalo cinta bisa di katakan sejati itu nanti bulan ke 4. " +
+    "Semoga kita bertahan lama, selama lamanyaa. Ampe tua kalo bisa , harus bisa sii. " +
+    "Kalo menurutmu kita itu cinta monyet, aku aja yang jadi monyetnya kamu jadi cintanya. " +
+    "I love you sayang, foreverr.",
 
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  // Harapanku (shown when she taps the button; add more lines to show them one by one)
+  hopes: [
+    "Dalam hubungan kita aku harap kita bisa langgeng seterusnya, ga bosen, ga cape, " +
+    "bisa terus memafkan satu sama lain, dan gaada apapun yang bisa memisahkan kita, assoy. " +
+    "And i hope kita bisa mewujudkan wishlist date kita bersamaa. " +
+    "Sama kalo ada kita ada masalah jangan di pendem, omonginn, " +
+    "nanti kita cari jalan keluar nya sama-sama. " +
+    "Aku selalu disini mendengar keluh kesah mu sayangg <3"
+  ],
 
-  body {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    color: var(--text);
-    background: var(--gradient);
-    background-size: 400% 400%;
-    animation: bgMove 14s ease infinite;
-  }
+  // Terima Kasih
+  thanks:
+    "Terima kasih babee for choosing me to be pacar kamuu, " +
+    "kurang bersyukur apa lagi aku bisa sama kamuu. " +
+    "Nikmat apa lagi yang aku dustakan. " +
+    "Aku kayak nya jadi salah satu orang terberuntung di dunia selama aku sama kamu. " +
+    "Dan semoga kamu bangga juga punya monyet kayak aku :)",
 
-  @keyframes bgMove {
-    0%, 100% { background-position: 0% 50%; }
-    50%      { background-position: 100% 50%; }
-  }
+  // Put pictures in a folder called "photos" next to this page (max 6 shown)
+  photos: [
+    { src: "photos/1.jpg", caption: "Us 💕" },
+    { src: "photos/2.jpg", caption: "My favorite smile" },
+    { src: "photos/3.jpg", caption: "That day ✨" },
+    { src: "photos/4.jpg", caption: "Together" },
+    { src: "photos/5.jpg", caption: "Best memory" },
+    { src: "photos/6.jpg", caption: "Forever ❤️" }
+  ]
+};
 
-  @keyframes beat {
-    0%, 100% { transform: scale(1); }
-    20%      { transform: scale(1.25); }
-    40%      { transform: scale(1); }
-    60%      { transform: scale(1.15); }
-  }
+/* =========================================================
+   HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const burst = (count, gap) => {
+  for (let n = 0; n < count; n++) setTimeout(spawnHeart, n * gap);
+};
 
-  /* =========================================================
-     2. BUTTONS
-     ========================================================= */
-  button {
-    border: none;
-    padding: 12px 26px;
-    font-size: 1rem;
-    border-radius: 999px;
-    cursor: pointer;
-    color: #fff;
-    background: linear-gradient(135deg, var(--pink-light), var(--pink));
-    box-shadow: 0 8px 20px rgba(214, 51, 108, 0.4);
-    transition: transform 0.2s;
-  }
-  button:hover  { transform: translateY(-3px) scale(1.04); }
-  button:active { transform: scale(0.97); }
+/* =========================================================
+   FLOATING HEARTS
+   ========================================================= */
+const EMOJIS = ["❤️", "💖", "💕", "💗", "🌸", "✨"];
 
-  /* =========================================================
-     3. MAIN CARD
-     ========================================================= */
-  .card {
-    position: relative;
-    z-index: 5;
-    width: min(92vw, 520px);
-    max-height: 88vh;
-    overflow-y: auto;
-    padding: 40px 30px;
-    text-align: center;
-    background: var(--glass);
-    backdrop-filter: blur(10px);
-    border-radius: 28px;
-    box-shadow: var(--shadow);
-  }
+function spawnHeart() {
+  const el = document.createElement("div");
+  el.className = "float";
+  el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+  el.style.left = Math.random() * 100 + "vw";
+  el.style.fontSize = 16 + Math.random() * 28 + "px";
+  el.style.animationDuration = 5 + Math.random() * 6 + "s";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 11000);
+}
+setInterval(spawnHeart, 350);
 
-  .heart-big {
-    display: inline-block;
-    font-size: 64px;
-    animation: beat 1.2s infinite;
-  }
+/* =========================================================
+   CONTENT SETUP (name, days counter, photos)
+   ========================================================= */
+$("name").textContent = SETTINGS.name;
 
-  .card h1 {
-    margin: 10px 0 8px;
-    font-size: 2rem;
-    font-family: var(--serif);
-  }
+// "T00:00:00" makes the date count from local midnight, so the day number flips at midnight where she lives
+const daysTogether = Math.floor((Date.now() - new Date(SETTINGS.startDate + "T00:00:00")) / 86400000);
+$("days").textContent = Math.max(0, daysTogether || 0).toLocaleString();
 
-  .subtitle { margin-bottom: 22px; opacity: 0.85; }
+SETTINGS.photos.slice(0, 6).forEach(p => {
+  const fig = document.createElement("figure");
+  fig.className = "photo";
+  fig.innerHTML = '<div class="frame"><img alt=""></div><figcaption></figcaption>';
+  const img = fig.querySelector("img");
+  img.addEventListener("error", () => fig.classList.add("empty"));
+  img.src = p.src;
+  fig.querySelector("figcaption").textContent = p.caption;
+  $("photos").appendChild(fig);
+});
 
-  .counter {
-    margin-bottom: 22px;
-    padding: 14px;
-    font-size: 0.95rem;
-    background: rgba(255, 255, 255, 0.7);
-    border-radius: 16px;
-  }
-  .counter strong { font-size: 1.4rem; color: var(--pink); }
+/* =========================================================
+   MUSIC
+   ========================================================= */
+const song = $("song");
+const musicBtn = $("musicBtn");
+let userPaused = false;
 
-  /* Each option = a button + its own room for the text it writes */
-  .option { margin-top: 20px; }
+song.src = SETTINGS.song;
+song.volume = 0.7;
 
-  .room {
-    display: none;             /* hidden until its button is clicked */
-    align-items: center;
-    justify-content: center;
-    margin-top: 12px;
-    padding: 16px 18px;
-    min-height: 110px;
-    font-family: var(--serif);
-    font-style: italic;
-    line-height: 1.7;
-    background: rgba(255, 255, 255, 0.65);
-    border: 2px dashed var(--border);
-    border-radius: 18px;
-  }
-  .room.show { display: flex; animation: roomIn 0.4s ease; }
-  @keyframes roomIn {
-    from { opacity: 0; transform: translateY(-8px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .room.hiding { animation: roomOut 0.4s ease forwards; }
-  @keyframes roomOut {
-    from { opacity: 1; transform: translateY(0); }
-    to   { opacity: 0; transform: translateY(-8px); }
-  }
+function setPlayingUI(on) {
+  musicBtn.textContent = on ? "🎵" : "🔇";
+  musicBtn.classList.toggle("playing", on);
+}
 
-  #message { font-size: 1.05rem; }
-  #reason  { min-height: 70px; font-size: 1rem; }
+function startMusic() {
+  musicBtn.classList.add("show");
+  if (userPaused || !song.paused) return;
+  song.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
+}
 
-  /* =========================================================
-     4. FLOATING HEARTS
-     ========================================================= */
-  .float {
-    position: fixed;
-    bottom: -40px;
-    z-index: 1;
-    pointer-events: none;
-    animation: rise linear forwards;
-  }
-  @keyframes rise {
-    to { transform: translateY(-115vh) rotate(25deg); opacity: 0; }
-  }
-
-  /* =========================================================
-     5. PHOTOS (polaroids around the card)
-     ========================================================= */
-  .photo {
-    position: fixed;
-    z-index: 10;               /* in front of the card (5), behind the lock screen (20) */
-    width: clamp(100px, 14vw, 175px);
-    padding: 8px 8px 26px;
-    background: #fff;
-    border-radius: 6px;
-    box-shadow: 0 10px 28px rgba(120, 30, 70, 0.3);
-    rotate: var(--r);
-    animation: floatPhoto 6s ease-in-out infinite;
-    animation-delay: var(--d, 0s);
-    transition: rotate 0.3s, scale 0.3s;
-  }
-  .photo:hover {
-    rotate: 0deg;
-    scale: 1.15;
-    z-index: 12;
-    animation-play-state: paused;
-  }
-
-  @keyframes floatPhoto {
-    0%, 100% { translate: 0 0; }
-    50%      { translate: 0 -12px; }
-  }
-
-  .photo .frame {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    overflow: hidden;
-    font-size: 2rem;
-    background: linear-gradient(135deg, #ffd1e3, #e0c3fc);
-    border-radius: 3px;
-  }
-  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .photo.empty img { display: none; }
-  .photo.empty .frame::after { content: "💕"; }
-
-  .photo figcaption {
-    position: absolute;
-    left: 0; right: 0; bottom: 5px;
-    text-align: center;
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 0.75rem;
-    color: var(--text-soft);
-  }
-
-  /* Positions: top / left / right / bottom, rotation (--r), float delay (--d) */
-  .photo:nth-child(1) { top: 5%;    left: 4%;   --r: -8deg; --d: 0s; }
-  .photo:nth-child(2) { top: 7%;    right: 5%;  --r: 7deg;  --d: 1s; }
-  .photo:nth-child(3) { top: 38%;   left: 12%;  --r: 5deg;  --d: 2s; }
-  .photo:nth-child(4) { top: 42%;   right: 11%; --r: -6deg; --d: 3s; }
-  .photo:nth-child(5) { bottom: 5%; left: 6%;   --r: 6deg;  --d: 1.5s; }
-  .photo:nth-child(6) { bottom: 6%; right: 5%;  --r: -7deg; --d: 2.5s; }
-
-  /* =========================================================
-     6. LOCK SCREEN
-     ========================================================= */
-  #lock {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--gradient);
-    transition: opacity 0.8s ease, visibility 0.8s ease;
-  }
-  #lock.open { opacity: 0; visibility: hidden; }
-
-  .lock-box {
-    width: min(90vw, 380px);
-    padding: 36px 28px;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(10px);
-    border-radius: 26px;
-    box-shadow: var(--shadow);
-  }
-  .lock-box .icon { display: inline-block; font-size: 52px; animation: beat 1.2s infinite; }
-  .lock-box h2    { margin: 10px 0 6px; font-family: var(--serif); }
-  .lock-box p     { margin-bottom: 18px; font-size: 0.9rem; opacity: 0.85; }
-
-  #pwInput {
-    width: 100%;
-    margin-bottom: 14px;
-    padding: 12px 16px;
-    font-size: 1.2rem;
-    text-align: center;
-    letter-spacing: 6px;
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.9);
-    border: 2px solid var(--border);
-    border-radius: 999px;
-    outline: none;
-  }
-  #pwInput:focus { border-color: var(--pink); }
-
-  #pwError { min-height: 22px; margin-top: 12px; font-size: 0.9rem; color: #c2255c; }
-
-  .shake { animation: shake 0.4s; }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    20%, 60% { transform: translateX(-10px); }
-    40%, 80% { transform: translateX(10px); }
-  }
-
-  /* =========================================================
-     7. MUSIC BUTTON
-     ========================================================= */
-  #musicBtn {
-    position: fixed;
-    top: 16px;
-    right: 16px;
-    z-index: 30;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    font-size: 1.3rem;
-  }
-  #musicBtn.show    { display: flex; }
-  #musicBtn.playing { animation: beat 1.4s infinite; }
-
-  /* =========================================================
-     8. SMALL SCREENS
-     ========================================================= */
-  @media (max-width: 700px) {
-    .card { max-height: 70vh; padding: 30px 20px; }
-
-    .photo { width: 78px; padding: 5px 5px 18px; }
-    .photo figcaption { bottom: 2px; font-size: 0.6rem; }
-
-    /* Top row */
-    .photo:nth-child(1) { top: 2%;    left: 3%; }
-    .photo:nth-child(3) { top: 2%;    left: calc(50% - 39px); right: auto; }
-    .photo:nth-child(2) { top: 2%;    right: 3%; }
-    /* Bottom row */
-    .photo:nth-child(5) { bottom: 2%; left: 3%; }
-    .photo:nth-child(4) { top: auto;  bottom: 2%; left: calc(50% - 39px); right: auto; }
-    .photo:nth-child(6) { bottom: 2%; right: 3%; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-  }
-</style>
-</head>
-
-<body>
-
-<!-- Music (put your song next to this file; name set in SETTINGS below) -->
-<audio id="song" loop preload="auto"></audio>
-<button id="musicBtn" title="Play / pause music">🎵</button>
-
-<!-- Lock screen -->
-<div id="lock">
-  <div class="lock-box" id="lockBox">
-    <div class="icon">🔒</div>
-    <h2>Just for you</h2>
-    <p>Enter our special password 💕</p>
-    <input id="pwInput" type="password" inputmode="numeric" maxlength="6"
-           placeholder="••••••" autocomplete="off">
-    <button id="unlockBtn">Unlock ❤️</button>
-    <div id="pwError"></div>
-  </div>
-</div>
-
-<!-- Photos are generated from SETTINGS below -->
-<div id="photos"></div>
-
-<!-- Main card -->
-<main class="card">
-  <div class="heart-big">❤️</div>
-  <h1>Hey, <span id="name"></span></h1>
-  <p class="subtitle">I made this little something just for you.</p>
-
-  <div class="counter">
-    We've been together for<br>
-    <strong id="days">0</strong> days 💕
-  </div>
-
-  <section class="option">
-    <button id="loveBtn">Click me 💌</button>
-    <div class="room" id="message"></div>
-  </section>
-
-  <section class="option">
-    <button id="reasonBtn">Harapanku 🤍</button>
-    <div class="room" id="reason"></div>
-  </section>
-
-  <section class="option">
-    <button id="thanksBtn">Terima Kasih 💝</button>
-    <div class="room" id="thanks"></div>
-  </section>
-</main>
-
-<script>
-  /* =========================================================
-     SETTINGS — edit everything you want to change here
-     ========================================================= */
-  const SETTINGS = {
-    password:  "151702",
-    name:      "Rischa",            // her name or nickname
-    startDate: "2026-09-02",         // day 0 = Sep 24, 2026 → today (Nov 28, 2026) is day 65
-    song:      "ah.mp3",             // song file, same folder as this page
-
-    note:
-      "Hi sayang kita udah 2 bulan bersama, bentar lagi 3 bulan. " +
-      "Masii lama sii, masi ada 25 hari lagii, abis itu 4 bulan. " +
-      "Aku pernah denger, katanya kalo cinta bisa di katakan sejati itu nanti bulan ke 4. " +
-      "Semoga kita bertahan lama, selama lamanyaa. Ampe tua kalo bisa , harus bisa sii. " +
-      "Kalo menurutmu kita itu cinta monyet, aku aja yang jadi monyetnya kamu jadi cintanya. " +
-      "I love you sayang, foreverr.",
-
-    // Harapanku (shown when she taps the button; add more lines to show them one by one)
-    hopes: [
-      "Dalam hubungan kita aku harap kita bisa langgeng seterusnya, ga bosen, ga cape, " +
-      "bisa terus memafkan satu sama lain, dan gaada apapun yang bisa memisahkan kita, assoy. " +
-      "And i hope kita bisa mewujudkan wishlist date kita bersamaa. " +
-      "Sama kalo ada kita ada masalah jangan di pendem, omonginn, " +
-      "nanti kita cari jalan keluar nya sama-sama. " +
-      "Aku selalu disini mendengar keluh kesah mu sayangg <3"
-    ],
-
-    // Terima Kasih
-    thanks:
-      "Terima kasih babee for choosing me to be pacar kamuu, " +
-      "kurang bersyukur apa lagi aku bisa sama kamuu. " +
-      "Nikmat apa lagi yang aku dustakan. " +
-      "Aku kayak nya jadi salah satu orang terberuntung di dunia selama aku sama kamu. " +
-      "Dan semoga kamu bangga juga punya monyet kayak aku :)",
-
-    // Put pictures in a folder called "photos" next to this page (max 6 shown)
-    photos: [
-      { src: "photos/1.jpg", caption: "Us 💕" },
-      { src: "photos/2.jpg", caption: "My favorite smile" },
-      { src: "photos/3.jpg", caption: "That day ✨" },
-      { src: "photos/4.jpg", caption: "Together" },
-      { src: "photos/5.jpg", caption: "Best memory" },
-      { src: "photos/6.jpg", caption: "Forever ❤️" }
-    ]
-  };
-
-  /* =========================================================
-     HELPERS
-     ========================================================= */
-  const $ = id => document.getElementById(id);
-  const burst = (count, gap) => {
-    for (let n = 0; n < count; n++) setTimeout(spawnHeart, n * gap);
-  };
-
-  /* =========================================================
-     FLOATING HEARTS
-     ========================================================= */
-  const EMOJIS = ["❤️", "💖", "💕", "💗", "🌸", "✨"];
-
-  function spawnHeart() {
-    const el = document.createElement("div");
-    el.className = "float";
-    el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
-    el.style.left = Math.random() * 100 + "vw";
-    el.style.fontSize = 16 + Math.random() * 28 + "px";
-    el.style.animationDuration = 5 + Math.random() * 6 + "s";
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 11000);
-  }
-  setInterval(spawnHeart, 350);
-
-  /* =========================================================
-     CONTENT SETUP (name, days counter, photos)
-     ========================================================= */
-  $("name").textContent = SETTINGS.name;
-
-  // "T00:00:00" makes the date count from local midnight, so the day number flips at midnight where she lives
-  const daysTogether = Math.floor((Date.now() - new Date(SETTINGS.startDate + "T00:00:00")) / 86400000);
-  $("days").textContent = Math.max(0, daysTogether || 0).toLocaleString();
-
-  SETTINGS.photos.slice(0, 6).forEach(p => {
-    const fig = document.createElement("figure");
-    fig.className = "photo";
-    fig.innerHTML = '<div class="frame"><img alt=""></div><figcaption></figcaption>';
-    const img = fig.querySelector("img");
-    img.addEventListener("error", () => fig.classList.add("empty"));
-    img.src = p.src;
-    fig.querySelector("figcaption").textContent = p.caption;
-    $("photos").appendChild(fig);
-  });
-
-  /* =========================================================
-     MUSIC
-     ========================================================= */
-  const song = $("song");
-  const musicBtn = $("musicBtn");
-  let userPaused = false;
-
-  song.src = SETTINGS.song;
-  song.volume = 0.7;
-
-  function setPlayingUI(on) {
-    musicBtn.textContent = on ? "🎵" : "🔇";
-    musicBtn.classList.toggle("playing", on);
-  }
-
-  function startMusic() {
-    musicBtn.classList.add("show");
-    if (userPaused || !song.paused) return;
-    song.play().then(() => setPlayingUI(true)).catch(() => setPlayingUI(false));
-  }
-
-  musicBtn.addEventListener("click", () => {
-    if (song.paused) {
-      userPaused = false;
-      song.play().then(() => setPlayingUI(true)).catch(() => {});
-    } else {
-      userPaused = true;
-      song.pause();
-      setPlayingUI(false);
-    }
-  });
-
-  song.addEventListener("error", () => {
-    musicBtn.title = "Add " + SETTINGS.song + " next to this file to play the song";
+musicBtn.addEventListener("click", () => {
+  if (song.paused) {
+    userPaused = false;
+    song.play().then(() => setPlayingUI(true)).catch(() => {});
+  } else {
+    userPaused = true;
+    song.pause();
     setPlayingUI(false);
-  });
-
-  // Try autoplay on load; if blocked, start on her first tap / click / key press
-  window.addEventListener("load", startMusic);
-  ["pointerdown", "keydown", "touchstart"].forEach(evt =>
-    document.addEventListener(evt, startMusic, { once: true })
-  );
-
-  /* =========================================================
-     LOCK SCREEN
-     ========================================================= */
-  const lockBox = $("lockBox");
-  const pwInput = $("pwInput");
-  const pwError = $("pwError");
-
-  function tryUnlock() {
-    if (pwInput.value === SETTINGS.password) {
-      $("lock").classList.add("open");
-      startMusic();
-      burst(30, 40);
-      return;
-    }
-    pwError.textContent = "Wrong password, try again 💔";
-    lockBox.classList.remove("shake");
-    void lockBox.offsetWidth;              // restart the shake animation
-    lockBox.classList.add("shake");
-    pwInput.value = "";
-    pwInput.focus();
   }
+});
 
-  $("unlockBtn").addEventListener("click", tryUnlock);
-  pwInput.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
-  pwInput.addEventListener("input", () => { pwError.textContent = ""; });
+song.addEventListener("error", () => {
+  musicBtn.title = "Add " + SETTINGS.song + " next to this file to play the song";
+  setPlayingUI(false);
+});
+
+// Try autoplay on load; if blocked, start on her first tap / click / key press
+window.addEventListener("load", startMusic);
+["pointerdown", "keydown", "touchstart"].forEach(evt =>
+  document.addEventListener(evt, startMusic, { once: true })
+);
+
+/* =========================================================
+   LOCK SCREEN
+   ========================================================= */
+const lockBox = $("lockBox");
+const pwInput = $("pwInput");
+const pwError = $("pwError");
+
+function tryUnlock() {
+  if (pwInput.value === SETTINGS.password) {
+    $("lock").classList.add("open");
+    startMusic();
+    burst(30, 40);
+    return;
+  }
+  pwError.textContent = "Wrong password, try again 💔";
+  lockBox.classList.remove("shake");
+  void lockBox.offsetWidth;              // restart the shake animation
+  lockBox.classList.add("shake");
+  pwInput.value = "";
   pwInput.focus();
+}
 
-  /* =========================================================
-     LOVE NOTE (typewriter) & HARAPANKU
-     ========================================================= */
-  const HIDE_AFTER = 10000;          // how long (ms) the text stays visible
-  const hideTimers = new Map();
+$("unlockBtn").addEventListener("click", tryUnlock);
+pwInput.addEventListener("keydown", e => { if (e.key === "Enter") tryUnlock(); });
+pwInput.addEventListener("input", () => { pwError.textContent = ""; });
+pwInput.focus();
 
-  function showRoom(room) {
-    clearTimeout(hideTimers.get(room));
-    room.classList.remove("hiding");
-    room.classList.add("show");
-    room.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
+/* =========================================================
+   LOVE NOTE (typewriter) & HARAPANKU
+   ========================================================= */
+const HIDE_AFTER = 10000;          // how long (ms) the text stays visible
+const hideTimers = new Map();
 
-  function hideRoomLater(room) {
-    clearTimeout(hideTimers.get(room));
-    hideTimers.set(room, setTimeout(() => {
-      room.classList.add("hiding");                    // fade out
-      setTimeout(() => {
-        if (room.classList.contains("hiding")) {       // skip if she clicked again meanwhile
-          room.classList.remove("show", "hiding");
-          room.textContent = "";
-        }
-      }, 400);
-    }, HIDE_AFTER));
-  }
+function showRoom(room) {
+  clearTimeout(hideTimers.get(room));
+  room.classList.remove("hiding");
+  room.classList.add("show");
+  room.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 
-  let typing = false;
+function hideRoomLater(room) {
+  clearTimeout(hideTimers.get(room));
+  hideTimers.set(room, setTimeout(() => {
+    room.classList.add("hiding");                    // fade out
+    setTimeout(() => {
+      if (room.classList.contains("hiding")) {       // skip if she clicked again meanwhile
+        room.classList.remove("show", "hiding");
+        room.textContent = "";
+      }
+    }, 400);
+  }, HIDE_AFTER));
+}
 
-  $("loveBtn").addEventListener("click", () => {
-    if (typing) return;
-    typing = true;
+let typing = false;
 
-    const chars = Array.from(SETTINGS.note);
-    const box = $("message");
-    let i = 0;
-    box.textContent = "";
-    showRoom(box);
+$("loveBtn").addEventListener("click", () => {
+  if (typing) return;
+  typing = true;
 
-    const timer = setInterval(() => {
-      box.textContent += chars[i++];
-      if (i >= chars.length) { clearInterval(timer); typing = false; hideRoomLater(box); }
-    }, 35);
+  const chars = Array.from(SETTINGS.note);
+  const box = $("message");
+  let i = 0;
+  box.textContent = "";
+  showRoom(box);
 
-    burst(25, 40);
-  });
+  const timer = setInterval(() => {
+    box.textContent += chars[i++];
+    if (i >= chars.length) { clearInterval(timer); typing = false; hideRoomLater(box); }
+  }, 35);
 
-  let hopeIndex = 0;
+  burst(25, 40);
+});
 
-  $("reasonBtn").addEventListener("click", () => {
-    const room = $("reason");
-    room.textContent = SETTINGS.hopes[hopeIndex++ % SETTINGS.hopes.length];
-    showRoom(room);
-    hideRoomLater(room);
-    burst(8, 50);
-  });
+let hopeIndex = 0;
 
-  $("thanksBtn").addEventListener("click", () => {
-    const room = $("thanks");
-    room.textContent = SETTINGS.thanks;
-    showRoom(room);
-    hideRoomLater(room);
-    burst(8, 50);
-  });
-</script>
-</body>
-</html>
+$("reasonBtn").addEventListener("click", () => {
+  const room = $("reason");
+  room.textContent = SETTINGS.hopes[hopeIndex++ % SETTINGS.hopes.length];
+  showRoom(room);
+  hideRoomLater(room);
+  burst(8, 50);
+});
+
+$("thanksBtn").addEventListener("click", () => {
+  const room = $("thanks");
+  room.textContent = SETTINGS.thanks;
+  showRoom(room);
+  hideRoomLater(room);
+  burst(8, 50);
+});
